@@ -172,6 +172,8 @@ class TestReportFixes(AccountTestInvoicingCommon):
             self.assertEqual(sum(line['credit'] for line in lines), 170.0, msg=display_account)
 
     def test_converted_amounts_are_rounded(self):
+        if not hasattr(self, 'setup_other_currency'):
+            self.skipTest('Odoo 17.0: no setup_other_currency test helper (18.0+)')
         eur = self.setup_other_currency('EUR', rates=[('2016-01-01', 3.0)])
         other = self.setup_company_data('Rounding EUR', currency_id=eur.id)
         company = other['company']

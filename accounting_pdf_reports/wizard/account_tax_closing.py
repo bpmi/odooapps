@@ -3,8 +3,21 @@ from datetime import date, timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.osv import expression
-from odoo.tools import format_list
 from odoo.tools.misc import format_date
+
+try:
+    from odoo.tools import format_list
+except ImportError:  # Odoo 17.0: format_list only arrived in Odoo 18.0
+    from babel import lists
+
+    from odoo.tools.misc import babel_locale_parse, get_lang
+
+    def format_list(env, lst, style="standard", lang_code=None):
+        """Same as Odoo 18.0's odoo.tools.format_list: a locale-aware list."""
+        locale = babel_locale_parse(lang_code or get_lang(env).code)
+        if style not in locale.list_patterns:
+            style = "standard"
+        return lists.format_list(lst, style, locale)
 
 
 class AccountTaxClosingWizard(models.TransientModel):
